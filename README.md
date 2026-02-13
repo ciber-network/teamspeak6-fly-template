@@ -5,6 +5,9 @@ A dead-simple template for self-hosting a TeamSpeak 6 Server on Fly.io. This tem
 ## Features
 
 - UDP voice support on port 9987/udp
+- TCP file transfer support on port 30033/tcp
+- Optional ServerQuery SSH on port 10022/tcp (commented out in fly.toml.template)
+- Optional WebQuery on port 10080/tcp (commented out in fly.toml.template)
 - SQLite persistence backed by Fly Volume at `/var/tsserver`
 - One-command deployment via `scripts/deploy.sh`
 - Region selection via `REGION` environment variable
@@ -52,7 +55,8 @@ This script will:
 - Create a new Fly.io app (defaults to `teamspeak6-server`)
 - Create a 1GB Fly Volume for persistent SQLite storage
 - Build and deploy the TeamSpeak 6 container
-- Configure UDP on port 9987
+- Configure UDP on port 9987 (voice)
+- Configure TCP on port 30033 (file transfer)
 
 By default, the app will be named `teamspeak6-server` and deployed to the `dfw` (Dallas) region. You can override these values using environment variables (see below).
 
@@ -96,7 +100,22 @@ Connect using the TeamSpeak 6 client with this connection string format:
 ts3server://<YOUR_PUBLIC_IP>?port=9987
 ```
 
-Your server uses UDP port 9987 for voice traffic. Ensure your local network and ISP allow UDP traffic on this port.
+Your server uses:
+- UDP port 9987 for voice traffic
+- TCP port 30033 for file transfer
+
+### Optional Services
+
+The template includes two optional administrative services (commented out in `fly.toml.template`):
+
+- **TCP port 10022** - ServerQuery SSH interface for remote server administration
+- **TCP port 10080** - WebQuery interface for web-based administration
+
+To enable these services:
+1. Uncomment the appropriate `[[services]]` blocks in your `fly.toml`
+2. Redeploy your app with `fly deploy`
+
+Ensure your local network and ISP allow traffic on all ports you enable.
 
 ## Persistence
 
@@ -130,7 +149,9 @@ fly status -a <your-app-name>
 
 - **App name already exists**: Set a unique `APP_NAME` and redeploy
 - **Deployed in wrong region**: Set `REGION` to your preferred region and redeploy
-- **Cannot connect to server**: Verify the IP address with `fly ips list`, confirm the app is running, and ensure UDP 9987 is not blocked
+- **Cannot connect to server**: Verify the IP address with `fly ips list`, confirm the app is running, and ensure UDP 9987 and TCP 30033 are not blocked
+- **File transfers not working**: Ensure TCP port 30033 is not blocked by your network or ISP
+- **ServerQuery/WebQuery not accessible**: Ensure ports 10022 and/or 10080 are enabled in fly.toml and not blocked by your network
 - **Server not responding**: Check logs with `fly logs -a <your-app-name>` for errors or startup issues
 - **UDP blocked locally**: Some networks and ISPs block UDP traffic; try connecting from a different network (mobile hotspot, etc.)
 

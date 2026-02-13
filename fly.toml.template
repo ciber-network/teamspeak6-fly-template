@@ -5,9 +5,36 @@ primary_region = "__REGION__"
   source = "tsdata"
   destination = "/var/tsserver"
 
+# Voice service (UDP)
 [[services]]
   protocol = "udp"
   internal_port = 9987
 
   [[services.ports]]
     port = 9987
+
+# File transfer service (TCP)
+[[services]]
+  protocol = "tcp"
+  internal_port = 30033
+
+  [[services.ports]]
+    port = 30033
+
+# Optional: ServerQuery SSH service (TCP)
+# Uncomment to enable remote server administration via SSH
+# [[services]]
+#   protocol = "tcp"
+#   internal_port = 10022
+#
+#   [[services.ports]]
+#     port = 10022
+
+# Optional: WebQuery service (TCP)
+# Uncomment to enable web-based server administration
+# [[services]]
+#   protocol = "tcp"
+#   internal_port = 10080
+#
+#   [[services.ports]]
+#     port = 10080
