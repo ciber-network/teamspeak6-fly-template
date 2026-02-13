@@ -1,0 +1,13 @@
+app = "__APP_NAME__"
+primary_region = "__REGION__"
+
+[mounts]
+  source = "tsdata"
+  destination = "/var/tsserver"
+
+[[services]]
+  protocol = "udp"
+  internal_port = 9987
+
+  [[services.ports]]
+    port = 9987
